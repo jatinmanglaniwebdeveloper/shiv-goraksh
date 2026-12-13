@@ -1,26 +1,118 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@theme {
+  --font-head: "Yatra One", "Noto Sans Devanagari", serif;
+  --font-verse: "Tiro Devanagari Hindi", "Noto Sans Devanagari", serif;
+  --font-ui: "Noto Sans Devanagari", system-ui, sans-serif;
+  --color-maroon: #6e1a08;
+  --color-cream: #fff6e3;
+  --color-gold: #f6b93b;
+  --color-saffron: #e8650a;
+  --animate-flip-out: flip-out 0.75s cubic-bezier(0.5, 0, 0.6, 1) forwards;
+  --animate-flip-in: flip-in 0.75s cubic-bezier(0.3, 0.4, 0.5, 1) forwards;
+  --animate-spin-slow: spin 240s linear infinite;
+  --animate-shine: shine 3.2s ease-in-out infinite;
+  @keyframes shine {
+    to { transform: translateX(520%) skewX(-12deg); }
+  }
+  @keyframes flip-out {
+    to { transform: rotateY(-105deg); filter: brightness(0.75); }
+  }
+  @keyframes flip-in {
+    from { transform: rotateY(-105deg); filter: brightness(0.75); }
+    to { transform: rotateY(0); }
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* ---------- Chalisa library (list page) ---------- */
+.lib-title { font-size: clamp(38px, 9vw, 68px); line-height: 1.15; }
+.lib-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 250px)); justify-content: center; gap: 56px 64px; }
+.lib-card { display: block; width: min(78vw, 250px); margin-inline: auto; }
+.lib-stage { perspective: 1100px; }
+.lib-book {
+  position: relative; aspect-ratio: 5 / 7; padding: 6%;
+  border-radius: 6px 14px 14px 6px;
+  background: linear-gradient(135deg, #8a2a0d, #3c0d03);
+  box-shadow: 5px 0 0 #ecd9ae, 10px 0 0 #c9a966, 0 30px 40px rgba(40, 8, 0, .5), 0 0 0 1px rgba(246, 185, 59, .25);
+  transform: rotateY(-12deg);
+  transform-style: preserve-3d;
+  transition: transform .6s cubic-bezier(.2, .7, .2, 1), box-shadow .6s;
 }
+.lib-card:hover .lib-book, .lib-card:focus-visible .lib-book {
+  transform: rotateY(-22deg) translateY(-10px);
+  box-shadow: 5px 0 0 #ecd9ae, 10px 0 0 #c9a966, 0 46px 56px rgba(40, 8, 0, .55), 0 0 40px rgba(246, 185, 59, .35);
+}
+.lib-ground { height: 18px; margin: 14px 12% 0; border-radius: 50%; background: radial-gradient(closest-side, rgba(40, 8, 0, .45), transparent); transition: transform .6s, opacity .6s; }
+.lib-card:hover .lib-ground { transform: scale(.85); opacity: .7; }
+.lib-cta { transition: background .3s, transform .3s; }
+.lib-card:hover .lib-cta { background: #f6b93b; color: #4a1204; transform: translateY(-2px); }
+
+/* =====================================================================
+   PDF / PRINT DESIGN  (ChalisaPrint.tsx) — A5 kitaab
+   Screen par chhupa; print (Save as PDF) me sirf yahi dikhta hai.
+   Rang/size badalne ke liye neeche :root.pr-vars dekhein.
+   ===================================================================== */
+.print-root {
+  display: none;
+  --pr-gold: #f6b93b; --pr-gold-paper: #c98a12;
+  --pr-verse: #7a1206; --pr-head: #c2185b; --pr-caption: #8a4a12;
+  --pr-verse-size: 14.2pt; --pr-head-size: 16.5pt;
+  --pr-photo-h: 96mm; --pr-photo-w: 78mm;
+  --pr-f-head: "Yatra One", "Noto Sans Devanagari", serif;
+  --pr-f-verse: "Tiro Devanagari Hindi", "Noto Sans Devanagari", serif;
+}
+@media print {
+  @page { size: 148mm 210mm; margin: 0; }
+  html, body { background: none !important; margin: 0 !important; }
+  .screen-root { display: none !important; }
+  .print-root { display: block; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+.print-root, .print-root * { box-sizing: border-box; }
+.print-root { font-family: var(--pr-f-verse); }
+.pr-sheet { position: relative; width: 148mm; height: 210mm; overflow: hidden; break-after: page; }
+.pr-sheet:last-child { break-after: auto; }
+.pr-paper { background: radial-gradient(circle at 50% 45%, #fffdf4 0%, #fff6dc 60%, #f6e3b4 100%); }
+.pr-dark { background: radial-gradient(circle at 50% 32%, #b13410 0%, #6a1805 55%, #3a0b02 100%); }
+.pr-bgm { position: absolute; left: 50%; top: 50%; width: 175mm; height: 175mm; margin: -87.5mm 0 0 -87.5mm; }
+.pr-bgm-dark { color: rgba(255, 224, 138, .22); }
+.pr-bgm-paper { color: rgba(201, 138, 18, .1); }
+.pr-frame { position: absolute; border: .35mm solid var(--pr-gold); }
+.pr-f1 { inset: 6mm; }
+.pr-f2 { inset: 8mm; border-width: .15mm; opacity: .7; }
+.pr-gold { border-color: var(--pr-gold-paper); }
+.pr-co { position: absolute; width: 12mm; height: 12mm; }
+.pr-co svg { width: 100%; height: 100%; }
+.pr-co0 { left: 4.2mm; top: 4.2mm; }
+.pr-co1 { right: 4.2mm; top: 4.2mm; transform: scaleX(-1); }
+.pr-co2 { left: 4.2mm; bottom: 4.2mm; transform: scaleY(-1); }
+.pr-co3 { right: 4.2mm; bottom: 4.2mm; transform: scale(-1, -1); }
+.pr-divider { display: block; width: 34mm; height: 3.4mm; margin: 1.2mm auto; }
+.pr-foil { color: #ffd45e; }
+
+/* cover & end */
+.pr-cv { position: absolute; inset: 14mm; text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.pr-om { font-family: var(--pr-f-head); font-size: 40pt; line-height: 1.1; margin-bottom: 4mm; }
+.pr-big { font-size: 64pt; }
+.pr-ctitle { font-family: var(--pr-f-head); font-size: 25pt; line-height: 1.3; margin-bottom: 2mm; }
+.pr-imgring { margin: 4mm 0 7mm; padding: 1.6mm; border: .5mm solid var(--pr-gold); border-radius: 2mm; background: rgba(255, 224, 138, .12); box-shadow: 0 2mm 6mm rgba(0, 0, 0, .35); }
+.pr-imgring img { display: block; width: 58mm; height: auto; border-radius: 1mm; }
+.pr-pill { font-family: var(--pr-f-head); font-size: 21pt; color: #fff3cc; border: .4mm solid var(--pr-gold); border-radius: 20mm; padding: 1.8mm 11mm; margin-bottom: 6mm; }
+.pr-pill-big { font-size: 30pt; padding: 3mm 15mm; margin: 7mm 0 4mm; }
+.pr-mool { font-size: 12.5pt; line-height: 1.9; color: #fff3d6; margin: 5mm 0 9mm; }
+.pr-tag { font-size: 10.5pt; color: #f0c87a; letter-spacing: .3mm; }
+
+/* inner pages */
+.pr-inner { position: absolute; inset: 12mm 13mm 10mm 13mm; display: flex; flex-direction: column; align-items: center; text-align: center; }
+.pr-head { font-family: var(--pr-f-head); font-size: var(--pr-head-size); line-height: 1.3; color: var(--pr-head); }
+.pr-vbox { flex: none; height: 21mm; display: flex; align-items: center; justify-content: center; }
+.pr-top { margin-top: 1mm; }
+.pr-tall { height: 32mm; }
+.pr-verse { font-size: var(--pr-verse-size); line-height: 1.55; color: var(--pr-verse); }
+.pr-verse span { display: block; }
+.pr-imgbox { flex: 1; min-height: 0; width: 100%; margin: 1mm 0; display: flex; align-items: center; justify-content: center; }
+.pr-imgbox img { max-height: var(--pr-photo-h); max-width: var(--pr-photo-w); width: auto; height: auto; border: 2.2mm solid #fffaf0; outline: .3mm solid var(--pr-gold-paper); border-radius: 1.2mm; box-shadow: 0 1.2mm 3.5mm rgba(80, 30, 0, .35); }
+.pr-cap { font-size: 9pt; line-height: 1.4; color: var(--pr-caption); margin-bottom: 1mm; }
+.pr-lab { font-family: var(--pr-f-head); font-size: 12pt; color: var(--pr-head); margin-bottom: -1mm; }
+.pr-num { margin-top: auto; padding-top: 1mm; }
+.pr-num span { display: inline-block; min-width: 8.5mm; padding: .6mm 2.4mm; font-family: var(--pr-f-head); font-size: 10pt; color: var(--pr-verse); border: .3mm solid var(--pr-gold-paper); border-radius: 5mm; background: #fff3cf; }
