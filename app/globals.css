@@ -12,6 +12,16 @@
   --animate-flip-in: flip-in 0.75s cubic-bezier(0.3, 0.4, 0.5, 1) forwards;
   --animate-spin-slow: spin 240s linear infinite;
   --animate-shine: shine 3.2s ease-in-out infinite;
+  --animate-float: float 6s ease-in-out infinite;
+  --animate-ground: ground 6s ease-in-out infinite;
+  @keyframes float {
+    0%, 100% { translate: 0 0; }
+    50% { translate: 0 -7px; }
+  }
+  @keyframes ground {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(.9); }
+  }
   @keyframes shine {
     to { transform: translateX(520%) skewX(-12deg); }
   }
@@ -27,25 +37,6 @@
 /* ---------- Chalisa library (list page) ---------- */
 .lib-title { font-size: clamp(38px, 9vw, 68px); line-height: 1.15; }
 .lib-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 250px)); justify-content: center; gap: 56px 64px; }
-.lib-card { display: block; width: min(78vw, 250px); margin-inline: auto; }
-.lib-stage { perspective: 1100px; }
-.lib-book {
-  position: relative; aspect-ratio: 5 / 7; padding: 6%;
-  border-radius: 6px 14px 14px 6px;
-  background: linear-gradient(135deg, #8a2a0d, #3c0d03);
-  box-shadow: 5px 0 0 #ecd9ae, 10px 0 0 #c9a966, 0 30px 40px rgba(40, 8, 0, .5), 0 0 0 1px rgba(246, 185, 59, .25);
-  transform: rotateY(-12deg);
-  transform-style: preserve-3d;
-  transition: transform .6s cubic-bezier(.2, .7, .2, 1), box-shadow .6s;
-}
-.lib-card:hover .lib-book, .lib-card:focus-visible .lib-book {
-  transform: rotateY(-22deg) translateY(-10px);
-  box-shadow: 5px 0 0 #ecd9ae, 10px 0 0 #c9a966, 0 46px 56px rgba(40, 8, 0, .55), 0 0 40px rgba(246, 185, 59, .35);
-}
-.lib-ground { height: 18px; margin: 14px 12% 0; border-radius: 50%; background: radial-gradient(closest-side, rgba(40, 8, 0, .45), transparent); transition: transform .6s, opacity .6s; }
-.lib-card:hover .lib-ground { transform: scale(.85); opacity: .7; }
-.lib-cta { transition: background .3s, transform .3s; }
-.lib-card:hover .lib-cta { background: #f6b93b; color: #4a1204; transform: translateY(-2px); }
 
 /* =====================================================================
    PDF / PRINT DESIGN  (ChalisaPrint.tsx) — A5 kitaab
@@ -95,6 +86,7 @@
 .pr-om { font-family: var(--pr-f-head); font-size: 40pt; line-height: 1.1; margin-bottom: 4mm; }
 .pr-big { font-size: 64pt; }
 .pr-ctitle { font-family: var(--pr-f-head); font-size: 25pt; line-height: 1.3; margin-bottom: 2mm; }
+.pr-front { display: block; width: 100%; height: 100%; object-fit: cover; }
 .pr-imgring { margin: 4mm 0 7mm; padding: 1.6mm; border: .5mm solid var(--pr-gold); border-radius: 2mm; background: rgba(255, 224, 138, .12); box-shadow: 0 2mm 6mm rgba(0, 0, 0, .35); }
 .pr-imgring img { display: block; width: 58mm; height: auto; border-radius: 1mm; }
 .pr-pill { font-family: var(--pr-f-head); font-size: 21pt; color: #fff3cc; border: .4mm solid var(--pr-gold); border-radius: 20mm; padding: 1.8mm 11mm; margin-bottom: 6mm; }
@@ -112,7 +104,27 @@
 .pr-verse span { display: block; }
 .pr-imgbox { flex: 1; min-height: 0; width: 100%; margin: 1mm 0; display: flex; align-items: center; justify-content: center; }
 .pr-imgbox img { max-height: var(--pr-photo-h); max-width: var(--pr-photo-w); width: auto; height: auto; border: 2.2mm solid #fffaf0; outline: .3mm solid var(--pr-gold-paper); border-radius: 1.2mm; box-shadow: 0 1.2mm 3.5mm rgba(80, 30, 0, .35); }
+/* sirf text wale pannon (jaise Gorakshnath chalisa) ke liye */
+.pr-tx-intro { flex: none; width: 100%; display: flex; flex-direction: column; align-items: center; }
+.pr-tx-intro .pr-lab { margin: 0 0 .5mm; }
+.pr-tx-body { flex: 1; min-height: 0; width: 100%; display: flex; flex-direction: column; justify-content: space-evenly; align-items: center; }
+.pr-tx-body .pr-verse { font-size: 17pt; }
 .pr-cap { font-size: 9pt; line-height: 1.4; color: var(--pr-caption); margin-bottom: 1mm; }
 .pr-lab { font-family: var(--pr-f-head); font-size: 12pt; color: var(--pr-head); margin-bottom: -1mm; }
 .pr-num { margin-top: auto; padding-top: 1mm; }
 .pr-num span { display: inline-block; min-width: 8.5mm; padding: .6mm 2.4mm; font-family: var(--pr-f-head); font-size: 10pt; color: var(--pr-verse); border: .3mm solid var(--pr-gold-paper); border-radius: 5mm; background: #fff3cf; }
+
+/* back cover (PDF) */
+.pr-cv:has(.pr-bk-head) { justify-content: flex-start; padding-top: 4mm; }
+.pr-bk-head { font-family: var(--pr-f-head); font-size: 17pt; line-height: 1.3; color: #ffe08a; }
+.pr-bk-list { list-style: none; margin: 0; padding: 0 2mm; width: 100%; text-align: left; display: flex; flex-direction: column; gap: 2.6mm; }
+.pr-bk-list li { display: flex; gap: 3mm; font-size: 11pt; line-height: 1.5; color: #fff1cf; }
+.pr-bk-list i { flex: none; width: 1.8mm; height: 1.8mm; margin-top: 2.4mm; background: var(--pr-gold); transform: rotate(45deg); }
+.pr-bk-note { font-size: 10pt; line-height: 1.5; color: #f0c87a; }
+.pr-bk-plaque { width: 100%; margin-top: 3mm; padding: 2mm 4mm; border: .3mm solid var(--pr-gold); border-radius: 3mm; background: rgba(0, 0, 0, .25); }
+.pr-bk-plaque small { display: block; font-size: 9.5pt; color: #f0c87a; }
+.pr-bk-plaque b { display: block; font-family: var(--pr-f-head); font-weight: 400; font-size: 17pt; line-height: 1.3; color: #ffe08a; }
+.pr-bk-dham { margin-top: 5mm; font-family: var(--pr-f-head); font-size: 20pt; line-height: 1.2; color: #fff3cc; }
+.pr-bk-addr { margin-top: 1.5mm; font-size: 10.5pt; line-height: 1.45; color: #f0c87a; }
+.pr-bk-addr span { display: block; }
+.pr-bk-phone { margin-top: 3mm; padding: 1mm 8mm; border-radius: 6mm; background: var(--pr-gold); font-family: var(--pr-f-head); font-size: 13pt; color: #4a1204; }

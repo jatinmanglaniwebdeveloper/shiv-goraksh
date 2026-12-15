@@ -3,6 +3,7 @@
 import Link from "next/link";
 import Mandala from "./Mandala";
 import ChalisaPrint from "./ChalisaPrint";
+import ChalisaCover from "./ChalisaCover";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { MOOL_MANTRA, type Chalisa, type Page } from "../data";
 
@@ -20,16 +21,15 @@ const buildLeaves = (c: Chalisa): Leaf[] => [
 ];
 
 const leafBase =
-  "@container relative size-full overflow-hidden rounded-[2px_8px_8px_2px] [backface-visibility:hidden] shadow-[inset_0_0_40px_rgba(200,130,40,.18)]";
+  "@container relative size-full overflow-hidden rounded-[4px] [backface-visibility:hidden] shadow-[inset_0_0_40px_rgba(200,130,40,.18)]";
 const paper = `${leafBase} bg-[#fff8e6] bg-[linear-gradient(90deg,rgba(90,40,5,.3),transparent_8%),radial-gradient(rgba(150,90,20,.08)_1px,transparent_1px)] bg-[length:100%_100%,6px_6px]`;
 const cover = `${leafBase} bg-[radial-gradient(circle_at_50%_30%,#a8300d,#5a1405_75%)]`;
 const innerBase =
   "absolute inset-[2.5cqw] flex flex-col items-center border border-[rgba(190,130,30,.65)] outline outline-1 outline-offset-[.8cqw] outline-[rgba(190,130,30,.35)] px-[3cqw] pt-[3cqw] text-center";
-const innerCover = "absolute inset-[2.5cqw] flex flex-col items-center justify-center gap-[4cqw] border border-gold text-gold text-center";
 
-function Verse({ lines }: { lines: string[] }) {
+function Verse({ lines, small }: { lines: string[]; small?: boolean }) {
   return (
-    <p className="font-verse text-[5.2cqw] leading-[1.55] text-[#7a1206]">
+    <p className={`font-verse ${small ? "text-[4.3cqw]" : "text-[5.2cqw]"} leading-[1.55] text-[#7a1206]`}>
       {lines.map((l) => (
         <span key={l} className="block">
           {l}
@@ -68,46 +68,79 @@ function Corners() {
   );
 }
 
+function GoldRule() {
+  return (
+    <svg viewBox="0 0 120 12" className="my-[1.6cqw] h-[3cqw] w-[30cqw] shrink-0" aria-hidden>
+      <path d="M0 6H46M74 6H120" stroke="#f6b93b" strokeWidth=".8" />
+      <path d="M60 0L66 6L60 12L54 6Z" fill="#f6b93b" />
+      <circle cx="48" cy="6" r="1.6" fill="#f6b93b" />
+      <circle cx="72" cy="6" r="1.6" fill="#f6b93b" />
+    </svg>
+  );
+}
+
+// Peeche ka cover: seva/anushthan ki jaankari + Somnath Dham ka pata
+function BackCover({ chalisa, onRestart, onDownload }: { chalisa: Chalisa; onRestart: () => void; onDownload: () => void }) {
+  const b = chalisa.backCover;
+  return (
+    <div className={cover}>
+      <Mandala className="absolute left-1/2 top-1/2 w-[125cqw] max-w-none -translate-x-1/2 -translate-y-1/2 text-gold/[.13]" />
+      <div className="absolute inset-[2.5cqw] flex flex-col items-center border border-gold px-[5cqw] pb-[3cqw] pt-[3.2cqw] text-center outline outline-1 outline-offset-[.8cqw] outline-gold/35">
+        <Corners />
+        <p className="font-head text-[6cqw] leading-[1.25] text-[#ffe08a]">{b.heading}</p>
+        <GoldRule />
+        <ul className="flex w-full flex-col gap-[1.5cqw] text-left font-verse text-[3.35cqw] leading-[1.42] text-[#fff1cf]">
+          {b.services.map((t) => (
+            <li key={t} className="flex gap-[2.4cqw]">
+              <i aria-hidden className="mt-[1.7cqw] size-[1.3cqw] shrink-0 rotate-45 bg-gold" />
+              <span>{t}</span>
+            </li>
+          ))}
+        </ul>
+        <GoldRule />
+        <p className="font-verse text-[3.1cqw] leading-[1.4] text-[#f0c87a]">{b.note}</p>
+        <div className="mt-[1.6cqw] w-full rounded-[2cqw] border border-gold/70 bg-black/25 px-[3cqw] py-[1.6cqw]">
+          <p className="font-verse text-[3cqw] text-[#f0c87a]">{b.mathadhish.label}</p>
+          <p className="font-head text-[5.6cqw] leading-[1.3] text-[#ffe08a]">{b.mathadhish.name}</p>
+        </div>
+        <p className="mt-[2.4cqw] font-head text-[6.4cqw] leading-[1.2] text-[#fff3cc]">{b.dham}</p>
+        <p className="mt-[.8cqw] font-verse text-[3.1cqw] leading-[1.4] text-[#f0c87a]">
+          {b.address.map((l) => (
+            <span key={l} className="block">
+              {l}
+            </span>
+          ))}
+        </p>
+        <a
+          href={`tel:+91${b.phone}`}
+          className="mt-[1.4cqw] rounded-full bg-gold px-[5cqw] py-[1cqw] font-head text-[4.2cqw] tracking-wide text-maroon"
+        >
+          {b.phoneLabel}: {b.phone}
+        </a>
+        <div className="mt-auto flex items-center gap-[2.5cqw] pt-[2cqw]">
+          <button onClick={onRestart} className="cursor-pointer rounded-full border border-gold px-[4cqw] py-[1cqw] text-[3.1cqw] font-bold text-[#ffe9a8]">
+            फिर से पढ़ें
+          </button>
+          <button onClick={onDownload} className="cursor-pointer rounded-full border border-gold/60 px-[4cqw] py-[1cqw] text-[3.1cqw] text-[#ffe9a8]">
+            ⬇ PDF
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function LeafView({ leaf, chalisa, onRestart, onDownload }: { leaf: Leaf; chalisa: Chalisa; onRestart: () => void; onDownload: () => void }) {
   const { invocation } = chalisa;
   if (leaf.kind === "cover") {
     return (
       <div className={cover}>
-        <Mandala className="absolute left-1/2 top-1/2 w-[125cqw] max-w-none -translate-x-1/2 -translate-y-1/2 text-gold/20" />
-        <div className={innerCover}>
-          <div className="text-[24cqw] leading-none text-[#ffe08a] [text-shadow:0_0_5cqw_rgba(255,200,80,.7)]">ॐ</div>
-          <h1 className="font-head text-[9cqw] font-normal leading-[1.3] text-[#ffe9a8]">{chalisa.title}</h1>
-          <div className="rounded-full border border-gold px-[7cqw] py-[1.5cqw] font-head text-[8cqw] text-[#fff3cc]">
-            {MOOL_MANTRA}
-          </div>
-          <p className="text-[3.6cqw] text-[#f0c87a]">पन्ना पलटने के लिए तीर दबाएँ या स्वाइप करें</p>
-        </div>
+        <ChalisaCover chalisa={chalisa} />
       </div>
     );
   }
   if (leaf.kind === "end") {
-    return (
-      <div className={cover}>
-        <Mandala className="absolute left-1/2 top-1/2 w-[125cqw] max-w-none -translate-x-1/2 -translate-y-1/2 text-gold/20" />
-        <div className={innerCover}>
-          <div className="text-[24cqw] leading-none text-[#ffe08a]">॥</div>
-          <div className="font-head text-[13cqw] text-[#fff3cc]">{MOOL_MANTRA}</div>
-          <p className="text-[3.6cqw] text-[#f0c87a]">ॐ श्री गुरु गोरक्षनाथाय नमः</p>
-          <button
-            onClick={onRestart}
-            className="cursor-pointer rounded-full bg-gold px-[7cqw] py-[2cqw] text-[4.2cqw] font-bold text-maroon"
-          >
-            फिर से पढ़ें
-          </button>
-          <button
-            onClick={onDownload}
-            className="cursor-pointer rounded-full border border-gold px-[6cqw] py-[1.6cqw] text-[3.8cqw] text-[#ffe9a8]"
-          >
-            ⬇ PDF डाउनलोड करें
-          </button>
-        </div>
-      </div>
-    );
+    return <BackCover chalisa={chalisa} onRestart={onRestart} onDownload={onDownload} />;
   }
   if (leaf.kind === "invoke") {
     return (
@@ -122,16 +155,47 @@ function LeafView({ leaf, chalisa, onRestart, onDownload }: { leaf: Leaf; chalis
     );
   }
   const p = leaf.page;
+  // sirf text wala panna (tasveer nahi): doha + chaupai, barabar doori par
+  if (p.couplets) {
+    return (
+      <div className={paper}>
+        <div className={`${innerBase} pb-[6cqw]`}>
+          <Corners />
+          {p.title && <Head>{p.title}</Head>}
+          {p.intro && (
+            <>
+              {p.introLabel && <p className="font-head text-[4.6cqw] leading-none text-[#c2185b]">{p.introLabel}</p>}
+              <Verse lines={p.intro} small />
+              <GoldRule />
+            </>
+          )}
+          <div className="flex min-h-0 w-full flex-1 flex-col justify-evenly">
+            {p.couplets.map((c) => (
+              <Verse key={c[0]} lines={c} />
+            ))}
+          </div>
+          {p.outro && (
+            <>
+              <GoldRule />
+              {p.outroLabel && <p className="font-head text-[4.6cqw] leading-none text-[#c2185b]">{p.outroLabel}</p>}
+              <Verse lines={p.outro} small />
+            </>
+          )}
+          <span className="absolute inset-x-0 bottom-[.8cqw] text-[3.4cqw] text-[#9a5a1a]">{p.n}</span>
+        </div>
+      </div>
+    );
+  }
   return (
     <div className={paper}>
       <div className={`${innerBase} pb-[5cqw]`}>
         <Corners />
         {p.title && <Head>{p.title}</Head>}
-        <Verse lines={p.top} />
-        <Frame src={p.img} alt={p.caption ?? `पृष्ठ ${p.n}`} />
+        {p.top && <Verse lines={p.top} />}
+        {p.img && <Frame src={p.img} alt={p.caption ?? `पृष्ठ ${p.n}`} />}
         {p.caption && <p className="mb-[1.5cqw] font-verse text-[3.4cqw] text-[#8a4a12]">{p.caption}</p>}
         {p.bottomLabel && <p className="font-head text-[5cqw] text-[#c2185b]">{p.bottomLabel}</p>}
-        <Verse lines={p.bottom} />
+        {p.bottom && <Verse lines={p.bottom} />}
         <span className="absolute inset-x-0 bottom-[.8cqw] text-[3.4cqw] text-[#9a5a1a]">{p.n}</span>
       </div>
     </div>
@@ -177,7 +241,7 @@ export default function ChalisaBook({ chalisa }: { chalisa: Chalisa }) {
   useEffect(() => {
     [i - 1, i + 1, i + 2].forEach((k) => {
       const l = leaves[k];
-      if (l && l.kind === "page") new Image().src = l.page.img;
+      if (l && l.kind === "page" && l.page.img) new Image().src = l.page.img;
     });
   }, [i, leaves]);
 
@@ -220,7 +284,7 @@ export default function ChalisaBook({ chalisa }: { chalisa: Chalisa }) {
       </div>
 
       <div
-        className="touch-pan-y rounded-[10px_18px_18px_10px] border border-gold/70 bg-[linear-gradient(135deg,#8a2a0d,#3c0d03)] py-3 pl-6 pr-4 shadow-[0_40px_80px_rgba(40,8,0,.6),inset_0_0_0_3px_rgba(246,185,59,.35),inset_0_0_30px_rgba(0,0,0,.5)]"
+        className="relative touch-pan-y rounded-[3px_9px_9px_3px] bg-[linear-gradient(135deg,#b3122a,#8f0b1d_60%,#6e0714)] py-[5px] pl-[20px] pr-[5px] shadow-[0_28px_50px_rgba(30,5,0,.6),8px_6px_14px_rgba(30,5,0,.35),inset_0_1px_0_rgba(255,170,170,.45),inset_-1px_0_0_rgba(255,150,150,.3),inset_0_-2px_3px_rgba(0,0,0,.4)]"
         onTouchStart={(e) => (touchX.current = e.touches[0].clientX)}
         onTouchEnd={(e) => {
           if (touchX.current === null) return;
@@ -230,7 +294,14 @@ export default function ChalisaBook({ chalisa }: { chalisa: Chalisa }) {
           if (dx > 50) go(i - 1);
         }}
       >
-        <div className="relative aspect-[5/7] w-[min(84vw,calc(min(74dvh,680px)*5/7))] [perspective:2000px] shadow-[3px_0_0_#ecd9ae,6px_0_0_#d4b87c,9px_0_0_#ecd9ae,12px_0_0_#c9a966,0_20px_30px_rgba(30,6,0,.5)]">
+        {/* jild ki spine (asli kitaab jaisi) */}
+        <div aria-hidden className="pointer-events-none absolute inset-y-0 left-0 flex w-[20px] items-center justify-center rounded-[3px_0_0_3px] bg-[linear-gradient(90deg,#4a050e,#7d0a1a_35%,#9c1126_70%,#5e0712)] shadow-[inset_1px_0_0_rgba(255,160,160,.35),inset_-2px_0_3px_rgba(0,0,0,.45)]">
+          <span className="font-head text-[9px] leading-none tracking-wide text-[#ffe36e] [text-shadow:0_1px_1px_rgba(0,0,0,.6)] [writing-mode:vertical-rl]">
+            {chalisa.title}
+          </span>
+          <i className="absolute inset-y-0 right-[2px] w-px bg-black/40 shadow-[1px_0_0_rgba(255,150,150,.3)]" />
+        </div>
+        <div className="relative aspect-[5/7] w-[min(84vw,calc(min(74dvh,680px)*5/7))] [perspective:2000px]">
           <div className="absolute inset-0">
             <LeafView leaf={leaves[baseIdx]} chalisa={chalisa} onRestart={() => go(0)} onDownload={downloadPdf} />
           </div>

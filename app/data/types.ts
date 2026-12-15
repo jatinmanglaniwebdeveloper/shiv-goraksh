@@ -1,18 +1,39 @@
+// Do tarah ke panne: (1) tasveer wala — top + img + bottom, (2) sirf text wala — couplets (chaupai) ki list.
 export type Page = {
   n: number;
-  top: string[];
-  bottom: string[];
-  img: string;
+  top?: string[];
+  bottom?: string[];
+  img?: string;
   caption?: string;
   title?: string;
   bottomLabel?: string;
+  // sirf text wale pannon ke liye
+  couplets?: string[][]; // har item = ek chaupai (2 panktiyan)
+  introLabel?: string; // jaise "दोहा"
+  intro?: string[]; // chaupai se pehle ka doha
+  outroLabel?: string;
+  outro?: string[]; // chaupai ke baad ka doha
+};
+
+// Peeche ke cover (back page) ki jaankari — screen aur PDF dono me yahin se aati hai.
+export type BackCover = {
+  heading: string;
+  services: string[];
+  note: string; // mathadhish se pehle ki line
+  mathadhish: { label: string; name: string };
+  dham: string;
+  address: string[];
+  phoneLabel: string;
+  phone: string; // sirf digits
 };
 
 export type Chalisa = {
   slug: string; // URL: /chalisa/<slug>
   title: string; // Hindi title
   titleEn: string;
-  cover: string; // cover image (card + book invocation page)
+  cover: string; // image on the invocation page
+  front?: string; // front cover image (card + book cover + print cover). Na diya ho to ChalisaCover khud design banata hai
   invocation: { head: string; img: string; verse: string[] };
   pages: Page[];
+  backCover: BackCover;
 };

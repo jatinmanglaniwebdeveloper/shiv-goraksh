@@ -2,7 +2,8 @@
 // PDF / print ka design. Ye screen par chhupa rehta hai aur sirf print ke time dikhta hai.
 // Design badalna ho to yahan ka HTML aur globals.css ke neeche wale ".pr-*" styles badlein.
 import Mandala from "./Mandala";
-import { MOOL_MANTRA, type Chalisa, type Page } from "../data";
+import ChalisaCover from "./ChalisaCover";
+import type { Chalisa, Page } from "../data";
 
 const GOLD_DARK = "#f6b93b";
 const GOLD_PAPER = "#c98a12";
@@ -70,6 +71,39 @@ function PaperSheet({ children }: { children: React.ReactNode }) {
 }
 
 function PageSheet({ p }: { p: Page }) {
+  // sirf text wala panna (tasveer nahi)
+  if (p.couplets) {
+    return (
+      <PaperSheet>
+        {p.title && (
+          <>
+            <p className="pr-head">{p.title}</p>
+            <Divider color={GOLD_PAPER} />
+          </>
+        )}
+        {p.intro && (
+          <div className="pr-tx-intro">
+            {p.introLabel && <p className="pr-lab">{p.introLabel}</p>}
+            <Verse lines={p.intro} />
+            <Divider color={GOLD_PAPER} />
+          </div>
+        )}
+        <div className="pr-tx-body">
+          {p.couplets.map((c) => (
+            <Verse key={c[0]} lines={c} />
+          ))}
+        </div>
+        {p.outro && (
+          <div className="pr-tx-intro">
+            <Divider color={GOLD_PAPER} />
+            {p.outroLabel && <p className="pr-lab">{p.outroLabel}</p>}
+            <Verse lines={p.outro} />
+          </div>
+        )}
+        <div className="pr-num"><span>{p.n}</span></div>
+      </PaperSheet>
+    );
+  }
   return (
     <PaperSheet>
       {p.title && (
@@ -78,11 +112,11 @@ function PageSheet({ p }: { p: Page }) {
           <Divider color={GOLD_PAPER} />
         </>
       )}
-      <div className="pr-vbox pr-top"><Verse lines={p.top} /></div>
-      <div className="pr-imgbox"><img src={p.img} alt="" /></div>
+      {p.top && <div className="pr-vbox pr-top"><Verse lines={p.top} /></div>}
+      {p.img && <div className="pr-imgbox"><img src={p.img} alt="" /></div>}
       {p.caption && <p className="pr-cap">{p.caption}</p>}
       {p.bottomLabel && <p className="pr-lab">{p.bottomLabel}</p>}
-      <div className="pr-vbox"><Verse lines={p.bottom} /></div>
+      {p.bottom && <div className="pr-vbox"><Verse lines={p.bottom} /></div>}
       <div className="pr-num"><span>{p.n}</span></div>
     </PaperSheet>
   );
@@ -93,14 +127,9 @@ export default function ChalisaPrint({ chalisa }: { chalisa: Chalisa }) {
   return (
     <div className="print-root" aria-hidden>
       {/* cover */}
-      <DarkSheet>
-        <div className="pr-om pr-foil">ॐ</div>
-        <div className="pr-ctitle pr-foil">{chalisa.title}</div>
-        <Divider color={GOLD_DARK} />
-        <div className="pr-imgring"><img src={chalisa.cover} alt="" /></div>
-        <div className="pr-pill">{MOOL_MANTRA}</div>
-        <div className="pr-tag">ॐ श्री गुरु गोरक्षनाथाय नमः</div>
-      </DarkSheet>
+      <section className="pr-sheet">
+        <ChalisaCover chalisa={chalisa} imgClassName="pr-front" />
+      </section>
 
       {/* aarambh */}
       <PaperSheet>
@@ -115,17 +144,33 @@ export default function ChalisaPrint({ chalisa }: { chalisa: Chalisa }) {
         <PageSheet key={p.n} p={p} />
       ))}
 
-      {/* end */}
+      {/* back cover */}
       <DarkSheet>
-        <div className="pr-om pr-big pr-foil">॥</div>
-        <div className="pr-pill pr-pill-big">{MOOL_MANTRA}</div>
+        <p className="pr-bk-head">{chalisa.backCover.heading}</p>
         <Divider color={GOLD_DARK} />
-        <div className="pr-mool">
-          गोरक्ष कहे सुख उपजे, गोरक्ष कहे दुःख जाये।
-          <br />
-          शिव गोरक्ष रटते रहो, जन्म मरण मिट जाये।
+        <ul className="pr-bk-list">
+          {chalisa.backCover.services.map((t) => (
+            <li key={t}>
+              <i />
+              <span>{t}</span>
+            </li>
+          ))}
+        </ul>
+        <Divider color={GOLD_DARK} />
+        <p className="pr-bk-note">{chalisa.backCover.note}</p>
+        <div className="pr-bk-plaque">
+          <small>{chalisa.backCover.mathadhish.label}</small>
+          <b>{chalisa.backCover.mathadhish.name}</b>
         </div>
-        <div className="pr-tag">ॐ श्री गुरु गोरक्षनाथाय नमः</div>
+        <p className="pr-bk-dham">{chalisa.backCover.dham}</p>
+        <p className="pr-bk-addr">
+          {chalisa.backCover.address.map((l) => (
+            <span key={l}>{l}</span>
+          ))}
+        </p>
+        <p className="pr-bk-phone">
+          {chalisa.backCover.phoneLabel}: {chalisa.backCover.phone}
+        </p>
       </DarkSheet>
     </div>
   );
