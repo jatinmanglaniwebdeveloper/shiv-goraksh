@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "श्री गुरु ठाकुरनाथ चालीसा | Shri Guru Thakurnath Chalisa",
+   title: "श्री सोमनाथ धाम",
   description: "श्री गुरु ठाकुरनाथ चालीसा — पुस्तक की तरह एक-एक पन्ना पढ़ें। मूल मंत्र: शिव गोरक्ष।",
 };
 export const viewport: Viewport = { themeColor: "#e8650a" };
