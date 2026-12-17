@@ -1,6 +1,8 @@
-export default function Mandala({ className = "" }: { className?: string }) {
-  return (
-    <svg viewBox="-200 -200 400 400" fill="none" stroke="currentColor" strokeWidth=".6" className={className} aria-hidden>
+import { memo } from "react";
+
+// Shapes ek hi baar banti hain (module level), har render par nahi.
+const shapes = (
+  <>
       {[192, 172, 120, 80, 40].map((r) => (
         <circle key={r} r={r} />
       ))}
@@ -14,6 +16,15 @@ export default function Mandala({ className = "" }: { className?: string }) {
       {Array.from({ length: 12 }, (_, i) => (
         <path key={i} transform={`rotate(${i * 30})`} d="M0 -80 L8 -60 L0 -40 L-8 -60Z" />
       ))}
+  </>
+);
+
+function Mandala({ className = "" }: { className?: string }) {
+  return (
+    <svg viewBox="-200 -200 400 400" fill="none" stroke="currentColor" strokeWidth=".6" className={className} aria-hidden>
+      {shapes}
     </svg>
   );
 }
+
+export default memo(Mandala);

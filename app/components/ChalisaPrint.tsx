@@ -1,6 +1,7 @@
 /* eslint-disable @next/next/no-img-element */
 // PDF / print ka design. Ye screen par chhupa rehta hai aur sirf print ke time dikhta hai.
 // Design badalna ho to yahan ka HTML aur globals.css ke neeche wale ".pr-*" styles badlein.
+import { memo } from "react";
 import Mandala from "./Mandala";
 import ChalisaCover from "./ChalisaCover";
 import type { Chalisa, Page } from "../data";
@@ -39,8 +40,8 @@ function Divider({ color }: { color: string }) {
 function Verse({ lines }: { lines: string[] }) {
   return (
     <p className="pr-verse">
-      {lines.map((l) => (
-        <span key={l}>{l}</span>
+      {lines.map((l, i) => (
+        <span key={`${i}-${l}`}>{l}</span>
       ))}
     </p>
   );
@@ -89,8 +90,8 @@ function PageSheet({ p }: { p: Page }) {
           </div>
         )}
         <div className="pr-tx-body">
-          {p.couplets.map((c) => (
-            <Verse key={c[0]} lines={c} />
+          {p.couplets.map((c, ci) => (
+            <Verse key={`${ci}-${c[0]}`} lines={c} />
           ))}
         </div>
         {p.outro && (
@@ -122,7 +123,7 @@ function PageSheet({ p }: { p: Page }) {
   );
 }
 
-export default function ChalisaPrint({ chalisa }: { chalisa: Chalisa }) {
+function ChalisaPrint({ chalisa }: { chalisa: Chalisa }) {
   const { invocation } = chalisa;
   return (
     <div className="print-root" aria-hidden>
@@ -175,3 +176,5 @@ export default function ChalisaPrint({ chalisa }: { chalisa: Chalisa }) {
     </div>
   );
 }
+
+export default memo(ChalisaPrint);

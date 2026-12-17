@@ -8,6 +8,7 @@ export type Page = {
   title?: string;
   bottomLabel?: string;
   // sirf text wale pannon ke liye
+  compact?: boolean; // zyada panktiyon wale panne par chhota font
   couplets?: string[][]; // har item = ek chaupai (2 panktiyan)
   introLabel?: string; // jaise "दोहा"
   intro?: string[]; // chaupai se pehle ka doha
@@ -33,6 +34,8 @@ export type Chalisa = {
   titleEn: string;
   cover: string; // image on the invocation page
   front?: string; // front cover image (card + book cover + print cover). Na diya ho to ChalisaCover khud design banata hai
+  audio?: string; // diya ho to book me on/off audio button aata hai
+  audioLabel?: string; // audio button ka naam (na diya ho to "▶ आरती सुनें")
   invocation: { head: string; img: string; verse: string[] };
   pages: Page[];
   backCover: BackCover;

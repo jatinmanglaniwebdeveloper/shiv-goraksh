@@ -2,9 +2,10 @@
 /* eslint-disable @next/next/no-img-element */
 import Link from "next/link";
 import Mandala from "./Mandala";
+import AudioToggle from "./AudioToggle";
 import ChalisaPrint from "./ChalisaPrint";
 import ChalisaCover from "./ChalisaCover";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { MOOL_MANTRA, type Chalisa, type Page } from "../data";
 
 type Leaf =
@@ -30,8 +31,8 @@ const innerBase =
 function Verse({ lines, small }: { lines: string[]; small?: boolean }) {
   return (
     <p className={`font-verse ${small ? "text-[4.3cqw]" : "text-[5.2cqw]"} leading-[1.55] text-[#7a1206]`}>
-      {lines.map((l) => (
-        <span key={l} className="block">
+      {lines.map((l, i) => (
+        <span key={`${i}-${l}`} className="block">
           {l}
         </span>
       ))}
@@ -130,7 +131,7 @@ function BackCover({ chalisa, onRestart, onDownload }: { chalisa: Chalisa; onRes
   );
 }
 
-function LeafView({ leaf, chalisa, onRestart, onDownload }: { leaf: Leaf; chalisa: Chalisa; onRestart: () => void; onDownload: () => void }) {
+const LeafView = memo(function LeafView({ leaf, chalisa, onRestart, onDownload }: { leaf: Leaf; chalisa: Chalisa; onRestart: () => void; onDownload: () => void }) {
   const { invocation } = chalisa;
   if (leaf.kind === "cover") {
     return (
@@ -148,7 +149,7 @@ function LeafView({ leaf, chalisa, onRestart, onDownload }: { leaf: Leaf; chalis
         <div className={`${innerBase} pb-[2cqw]`}>
           <Corners />
           <Head>{invocation.head}</Head>
-          <Frame src={invocation.img} alt="श्री गुरु गोरक्षनाथ जी" />
+          <Frame src={invocation.img} alt={chalisa.title} />
           <Verse lines={invocation.verse} />
         </div>
       </div>
@@ -170,8 +171,8 @@ function LeafView({ leaf, chalisa, onRestart, onDownload }: { leaf: Leaf; chalis
             </>
           )}
           <div className="flex min-h-0 w-full flex-1 flex-col justify-evenly">
-            {p.couplets.map((c) => (
-              <Verse key={c[0]} lines={c} />
+            {p.couplets.map((c, ci) => (
+              <Verse key={`${ci}-${c[0]}`} lines={c} small={p.compact} />
             ))}
           </div>
           {p.outro && (
@@ -200,7 +201,7 @@ function LeafView({ leaf, chalisa, onRestart, onDownload }: { leaf: Leaf; chalis
       </div>
     </div>
   );
-}
+});
 
 function labelFor(leaf: Leaf, total: number) {
   if (leaf.kind === "cover") return "आवरण";
@@ -222,6 +223,8 @@ export default function ChalisaBook({ chalisa }: { chalisa: Chalisa }) {
     },
     [flip, i]
   );
+  // Back cover sirf aakhri panne par dikhta hai; stable function taaki memo(LeafView) kaam kare
+  const restart = useCallback(() => setFlip((f) => f ?? { from: leaves.length - 1, to: 0 }), [leaves]);
   const done = () => {
     if (flip) {
       setI(flip.to);
@@ -231,7 +234,7 @@ export default function ChalisaBook({ chalisa }: { chalisa: Chalisa }) {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "ArrowRight" || e.key === " ") go(i + 1);
+      if (e.key === "ArrowRight" || (e.key === " " && !(e.target instanceof HTMLButtonElement))) go(i + 1);
       if (e.key === "ArrowLeft") go(i - 1);
     };
     window.addEventListener("keydown", onKey);
@@ -272,14 +275,15 @@ export default function ChalisaBook({ chalisa }: { chalisa: Chalisa }) {
           ← सभी चालीसा
         </Link>
         <div className="flex items-center gap-2">
+          {chalisa.audio && <AudioToggle src={chalisa.audio} label={chalisa.audioLabel} />}
           <button
             onClick={downloadPdf}
-            aria-label="PDF डाउनलोड करें"
+            aria-label="प्रिंट करें या PDF डाउनलोड करें"
             className="flex cursor-pointer items-center gap-1.5 rounded-full bg-gradient-to-b from-[#f9d56e] to-[#c98a12] px-4 py-1.5 text-sm font-bold text-[#4a1204] shadow-[0_6px_18px_rgba(40,8,0,.4)] transition hover:brightness-110 active:scale-95"
           >
             <span aria-hidden>⬇</span> PDF
           </button>
-          <span className="rounded-full border border-gold/60 bg-black/30 px-5 py-1 font-head tracking-wide text-[#ffe9a8] shadow-[0_0_24px_rgba(246,185,59,.35)] backdrop-blur">{MOOL_MANTRA}</span>
+          <span className={`${chalisa.audio ? "hidden sm:inline" : ""} rounded-full border border-gold/60 bg-black/30 px-5 py-1 font-head tracking-wide text-[#ffe9a8] shadow-[0_0_24px_rgba(246,185,59,.35)] backdrop-blur`}>{MOOL_MANTRA}</span>
         </div>
       </div>
 
@@ -303,11 +307,11 @@ export default function ChalisaBook({ chalisa }: { chalisa: Chalisa }) {
         </div>
         <div className="relative aspect-[5/7] w-[min(84vw,calc(min(74dvh,680px)*5/7))] [perspective:2000px]">
           <div className="absolute inset-0">
-            <LeafView leaf={leaves[baseIdx]} chalisa={chalisa} onRestart={() => go(0)} onDownload={downloadPdf} />
+            <LeafView leaf={leaves[baseIdx]} chalisa={chalisa} onRestart={restart} onDownload={downloadPdf} />
           </div>
           {topIdx !== null && (
             <div className={`absolute inset-0 z-[3] origin-left motion-reduce:[animation-duration:.01s] ${forward ? "animate-flip-out" : "animate-flip-in"}`} onAnimationEnd={done}>
-              <LeafView leaf={leaves[topIdx]} chalisa={chalisa} onRestart={() => go(0)} onDownload={downloadPdf} />
+              <LeafView leaf={leaves[topIdx]} chalisa={chalisa} onRestart={restart} onDownload={downloadPdf} />
             </div>
           )}
         </div>
