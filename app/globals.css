@@ -34,6 +34,19 @@
   }
 }
 
+/* ---------- Theme background (mobile-safe) ----------
+   Gradient ek fixed layer par hai (body/background-attachment par nahi), taaki mobile me
+   scroll/overscroll/address-bar hide hone par kabhi safed na dikhe. */
+html { background-color: #a53409; min-height: 100%; overscroll-behavior-y: none; }
+body { background: transparent; }
+.theme-bg {
+  position: fixed; left: 0; top: 0; width: 100%; height: 100vh; height: 100lvh; z-index: -20; pointer-events: none;
+  background:
+    radial-gradient(1100px 600px at 50% -10%, #ffd27a, transparent 60%),
+    linear-gradient(170deg, #ff9a2e 0%, #e8650a 42%, #a53409 80%, #5a1805 100%);
+  transform: translateZ(0);
+}
+
 /* ---------- Chalisa library (list page) ---------- */
 .lib-title { font-size: clamp(38px, 9vw, 68px); line-height: 1.15; }
 .lib-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 250px)); justify-content: center; gap: 56px 64px; }

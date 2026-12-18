@@ -1,3 +1,4 @@
+"use client";
 /* eslint-disable @next/next/no-img-element */
 import Link from "next/link";
 import type { Chalisa } from "../data";
@@ -10,7 +11,11 @@ const cover = "rounded-[3px_9px_9px_3px]";
 export default function ChalisaCard({ chalisa }: { chalisa: Chalisa }) {
   return (
     <Link
+      id={`card-${chalisa.slug}`}
       href={`/chalisa/${chalisa.slug}`}
+      onClick={() => {
+        try { sessionStorage.setItem("lastChalisa", chalisa.slug); } catch {}
+      }}
       aria-label={`${chalisa.title} पढ़ें`}
       className="group mx-auto block w-(--w) outline-none [--d:calc(var(--w)*0.11)] [--w:min(78vw,250px)]"
     >

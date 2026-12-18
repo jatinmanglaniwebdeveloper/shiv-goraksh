@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import ChalisaCard from "../components/ChalisaCard";
+import ScrollRestore from "../components/ScrollRestore";
 import Mandala from "../components/Mandala";
 import { chalisas, MOOL_MANTRA } from "../data";
 
@@ -13,6 +14,7 @@ const foil = "bg-gradient-to-b from-[#fff6c9] via-[#f6b93b] to-[#a8650a] bg-clip
 export default function ChalisaListPage() {
   return (
     <main className="relative isolate min-h-dvh overflow-hidden px-5 pb-20 pt-5">
+      <ScrollRestore />
       <Mandala className="pointer-events-none absolute left-1/2 top-[260px] -z-10 w-[1300px] max-w-none -translate-x-1/2 -translate-y-1/2 animate-spin-slow text-[#fff1b8]/20" />
 
       <nav className="mx-auto flex w-full max-w-5xl items-center justify-between">

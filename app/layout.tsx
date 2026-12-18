@@ -19,7 +19,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600;700&family=Tiro+Devanagari+Hindi&family=Yatra+One&display=swap"
         />
       </head>
-      <body className="min-h-dvh bg-fixed font-ui text-[#3b1203] bg-[radial-gradient(1100px_600px_at_50%_-10%,#ffd27a,transparent_60%),linear-gradient(170deg,#ff9a2e_0%,#e8650a_42%,#a53409_80%,#5a1805_100%)]">
+      <body className="min-h-dvh font-ui text-[#3b1203]">
+        <div aria-hidden className="theme-bg" />
         {children}
       </body>
     </html>

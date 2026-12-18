@@ -271,7 +271,7 @@ export default function ChalisaBook({ chalisa }: { chalisa: Chalisa }) {
     <div className="screen-root relative isolate flex min-h-dvh flex-col items-center gap-3 overflow-hidden px-3 pb-[18px] pt-3">
       <Mandala className="pointer-events-none absolute left-1/2 top-1/2 -z-10 w-[170vmax] max-w-none -translate-x-1/2 -translate-y-1/2 animate-spin-slow text-[#fff1b8]/15" />
       <div className="flex w-full max-w-[640px] items-center justify-between">
-        <Link href="/chalisa" className="rounded-full border border-gold/60 bg-black/30 px-4 py-1.5 text-sm text-[#ffe9a8] backdrop-blur transition hover:bg-black/45">
+        <Link href="/chalisa" scroll={false} onClick={() => { try { sessionStorage.setItem("lastChalisa", chalisa.slug); } catch {} }} className="rounded-full border border-gold/60 bg-black/30 px-4 py-1.5 text-sm text-[#ffe9a8] backdrop-blur transition hover:bg-black/45">
           ← सभी चालीसा
         </Link>
         <div className="flex items-center gap-2">
