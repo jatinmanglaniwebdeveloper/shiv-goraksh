@@ -1,4 +1,4 @@
-import ChalisaEntry from "./components/ChalisaEntry";
+import EntryButtons from "./components/EntryButtons";
 import Mandala from "./components/Mandala";
 import { MOOL_MANTRA } from "./data";
 
@@ -14,6 +14,7 @@ export default function Home() {
         <p className="mt-3 font-head text-[clamp(17px,4vw,24px)] text-[#fff3cc]">ॐ श्री गुरु गोरक्षनाथाय नमः</p>
 
         <h1 className={`${foil} mt-10 font-head text-[clamp(72px,22vw,190px)] font-normal leading-[1.05] drop-shadow-[0_6px_30px_rgba(120,40,0,.55)]`}>
+          <span className="sr-only">श्री सोमनाथ धाम (Shri Somnath Dham) आगरा — </span>
           {MOOL_MANTRA}
         </h1>
         <div className="mx-auto mt-2 flex w-fit items-center gap-3 text-[#ffe9a8]">
@@ -28,7 +29,8 @@ export default function Home() {
         </p>
       </section>
 
-      <ChalisaEntry />
+      <EntryButtons />
+
 
       <footer className="mt-auto px-5 pt-14 text-center">
         <div aria-hidden className="mx-auto flex w-fit items-center gap-3 text-[#ffe9a8]">

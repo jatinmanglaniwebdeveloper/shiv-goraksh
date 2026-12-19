@@ -6,7 +6,11 @@ import Mandala from "../components/Mandala";
 import { chalisas, MOOL_MANTRA } from "../data";
 
 export const metadata: Metadata = {
-  title: "चालीसा संग्रह | शिव गोरक्ष",
+  title: "चालीसा एवं आरती संग्रह – Chalisa Sangrah",
+  description:
+    "श्री सोमनाथ धाम आगरा का चालीसा संग्रह: श्री गुरु ठाकुरनाथ चालीसा, गोरक्षनाथ चालीसा, हनुमान चालीसा, दुर्गा चालीसा, विन्ध्येश्वरी चालीसा, राजा सोमनाथ आरती एवं हिंगलाज माता आरती ऑनलाइन पढ़ें।",
+  alternates: { canonical: "/chalisa" },
+  openGraph: { url: "/chalisa", type: "website", title: "चालीसा एवं आरती संग्रह | श्री सोमनाथ धाम" },
 };
 
 const foil = "bg-gradient-to-b from-[#fff6c9] via-[#f6b93b] to-[#a8650a] bg-clip-text text-transparent";
