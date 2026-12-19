@@ -73,15 +73,27 @@ function PaperSheet({ children }: { children: React.ReactNode }) {
 
 function PageSheet({ p }: { p: Page }) {
   // sirf text wala panna (tasveer nahi)
-  if (p.couplets) {
+  if (p.couplets || p.paras) {
+    const prose = !!p.paras;
     return (
       <PaperSheet>
-        {p.title && (
-          <>
-            <p className="pr-head">{p.title}</p>
-            <Divider color={GOLD_PAPER} />
-          </>
+        {p.title &&
+          (prose ? (
+            <p className="pr-pillh">{p.title}</p>
+          ) : (
+            <>
+              <p className="pr-head">{p.title}</p>
+              <Divider color={GOLD_PAPER} />
+            </>
+          ))}
+        {p.quote && (
+          <p className="pr-quote">
+            {p.quote.map((l) => (
+              <span key={l}>{l}</span>
+            ))}
+          </p>
         )}
+        {p.lead && <p className="pr-lead">{p.lead}</p>}
         {p.intro && (
           <div className="pr-tx-intro">
             {p.introLabel && <p className="pr-lab">{p.introLabel}</p>}
@@ -89,17 +101,33 @@ function PageSheet({ p }: { p: Page }) {
             <Divider color={GOLD_PAPER} />
           </div>
         )}
-        <div className="pr-tx-body">
-          {p.couplets.map((c, ci) => (
-            <Verse key={`${ci}-${c[0]}`} lines={c} />
-          ))}
-        </div>
+        {p.paras && (
+          <div className="pr-paras">
+            {p.paras.map((t) => (
+              <p key={t.slice(0, 24)}>{t}</p>
+            ))}
+          </div>
+        )}
+        {p.couplets && (
+          <div className="pr-tx-body">
+            {p.couplets.map((c, ci) => (
+              <Verse key={`${ci}-${c[0]}`} lines={c} />
+            ))}
+          </div>
+        )}
         {p.outro && (
           <div className="pr-tx-intro">
-            <Divider color={GOLD_PAPER} />
-            {p.outroLabel && <p className="pr-lab">{p.outroLabel}</p>}
+            {!p.paras && <Divider color={GOLD_PAPER} />}
+            {p.outroLabel && <p className={prose ? "pr-pillh" : "pr-lab"}>{p.outroLabel}</p>}
             <Verse lines={p.outro} />
           </div>
+        )}
+        {p.sign && (
+          <p className="pr-sign">
+            {p.sign.map((l) => (
+              <span key={l}>{l}</span>
+            ))}
+          </p>
         )}
         <div className="pr-num"><span>{p.n}</span></div>
       </PaperSheet>

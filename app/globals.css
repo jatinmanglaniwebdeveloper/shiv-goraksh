@@ -124,6 +124,15 @@ body { background: transparent; }
 .pr-tx-body .pr-verse { font-size: 17pt; }
 .pr-cap { font-size: 9pt; line-height: 1.4; color: var(--pr-caption); margin-bottom: 1mm; }
 .pr-lab { font-family: var(--pr-f-head); font-size: 12pt; color: var(--pr-head); margin-bottom: -1mm; }
+/* gadya (vachan) wale pannon ke liye */
+.pr-pillh { font-family: var(--pr-f-head); font-size: 16pt; line-height: 1.3; color: #fff; background: #d81b84; border-radius: 50%; padding: 1.6mm 12mm; margin: 1mm 0 2mm; }
+.pr-quote { width: 100%; margin: 0 0 2mm; font-size: 15.5pt; font-weight: 700; line-height: 1.5; color: #1d6fb8; }
+.pr-quote span { display: block; }
+.pr-lead { font-family: var(--pr-f-head); font-size: 11pt; color: #1d6fb8; margin: 0; }
+.pr-paras { width: 100%; text-align: justify; text-align-last: left; font-size: 16pt; line-height: 1.55; color: #2a1405; }
+.pr-paras p { margin: 0; }
+.pr-sign { width: 100%; margin: 2mm 0 0; text-align: left; font-family: var(--pr-f-head); font-size: 12pt; line-height: 1.45; color: #1d6fb8; }
+.pr-sign span { display: block; }
 .pr-num { margin-top: auto; padding-top: 1mm; }
 .pr-num span { display: inline-block; min-width: 8.5mm; padding: .6mm 2.4mm; font-family: var(--pr-f-head); font-size: 10pt; color: var(--pr-verse); border: .3mm solid var(--pr-gold-paper); border-radius: 5mm; background: #fff3cf; }
 
@@ -199,3 +208,4 @@ body { background: transparent; }
 @media (prefers-reduced-motion: reduce) {
   .entry-btn i { animation: none; }
 }
+

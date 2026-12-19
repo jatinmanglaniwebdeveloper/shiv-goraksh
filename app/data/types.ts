@@ -14,6 +14,11 @@ export type Page = {
   intro?: string[]; // chaupai se pehle ka doha
   outroLabel?: string;
   outro?: string[]; // chaupai ke baad ka doha
+  // gadya (vachan) wale pannon ke liye
+  quote?: string[]; // neele rang me ubhri hui panktiyan (title ke neeche)
+  lead?: string; // jaise "अर्थात्" — paras se pehle chhota label
+  paras?: string[]; // barabar (justify) paragraph
+  sign?: string[]; // aakhir me hastakshar jaisi panktiyan (jaise मठाधीश ka naam)
 };
 
 // Peeche ke cover (back page) ki jaankari — screen aur PDF dono me yahin se aati hai.
@@ -28,7 +33,10 @@ export type BackCover = {
   phone: string; // sirf digits
 };
 
+export type Kind = "chalisa" | "aarti" | "vachan";
+
 export type Chalisa = {
+  kind?: Kind; // filter ke liye. Na diya ho to slug me "aarti" ho to आरती, "vachan" ho to वचन, warna चालीसा
   slug: string; // URL: /chalisa/<slug>
   title: string; // Hindi title
   titleEn: string;

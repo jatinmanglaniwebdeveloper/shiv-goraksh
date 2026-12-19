@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import ChalisaCard from "../components/ChalisaCard";
+import ChalisaLibrary from "../components/ChalisaLibrary";
 import ScrollRestore from "../components/ScrollRestore";
 import Mandala from "../components/Mandala";
 import { chalisas, MOOL_MANTRA } from "../data";
@@ -8,7 +8,7 @@ import { chalisas, MOOL_MANTRA } from "../data";
 export const metadata: Metadata = {
   title: "चालीसा एवं आरती संग्रह – Chalisa Sangrah",
   description:
-    "श्री सोमनाथ धाम आगरा का चालीसा संग्रह: श्री गुरु ठाकुरनाथ चालीसा, गोरक्षनाथ चालीसा, हनुमान चालीसा, दुर्गा चालीसा, विन्ध्येश्वरी चालीसा, राजा सोमनाथ आरती एवं हिंगलाज माता आरती ऑनलाइन पढ़ें।",
+    "श्री सोमनाथ धाम आगरा का चालीसा संग्रह: श्री गुरु ठाकुरनाथ चालीसा, गोरक्षनाथ चालीसा, हनुमान चालीसा, दुर्गा चालीसा, विन्ध्येश्वरी चालीसा, राजा सोमनाथ आरती, हिंगलाज माता आरती एवं श्री सतगुरु अनमोल वचन ऑनलाइन पढ़ें।",
   alternates: { canonical: "/chalisa" },
   openGraph: { url: "/chalisa", type: "website", title: "चालीसा एवं आरती संग्रह | श्री सोमनाथ धाम" },
 };
@@ -39,12 +39,7 @@ export default function ChalisaListPage() {
         <p className="mt-4 font-verse text-lg text-[#fff3d6]">अपनी पसंद की चालीसा चुनें और पन्ना-पन्ना पढ़ें</p>
       </header>
 
-      <section className="lib-grid mx-auto mt-14 max-w-5xl">
-        {chalisas.map((c) => (
-          <ChalisaCard key={c.slug} chalisa={c} />
-        ))}
-
-      </section>
+      <ChalisaLibrary items={chalisas} />
     </main>
   );
 }

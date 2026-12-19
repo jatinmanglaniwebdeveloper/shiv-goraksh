@@ -44,6 +44,13 @@ function Head({ children }: { children: React.ReactNode }) {
   return <p className="mb-[1.5cqw] font-head text-[6.2cqw] leading-[1.3] text-[#c2185b]">{children}</p>;
 }
 
+// gulabi-magenta pill (kitaab ke "सतगुरू अनमोल वचन" jaisa label)
+function Pill({ children }: { children: React.ReactNode }) {
+  return (
+    <p className="my-[1.4cqw] rounded-[50%] bg-[#d81b84] px-[6cqw] py-[1.4cqw] font-head text-[5.4cqw] leading-[1.3] text-white shadow-[0_1cqw_2.4cqw_rgba(120,0,60,.35)]">{children}</p>
+  );
+}
+
 function Frame({ src, alt }: { src: string; alt: string }) {
   return (
     <div className="relative my-[2.5cqw] min-h-0 w-full flex-1">
@@ -157,12 +164,21 @@ const LeafView = memo(function LeafView({ leaf, chalisa, onRestart, onDownload }
   }
   const p = leaf.page;
   // sirf text wala panna (tasveer nahi): doha + chaupai, barabar doori par
-  if (p.couplets) {
+  if (p.couplets || p.paras) {
+    const prose = !!p.paras;
     return (
       <div className={paper}>
         <div className={`${innerBase} pb-[6cqw]`}>
           <Corners />
-          {p.title && <Head>{p.title}</Head>}
+          {p.title && (prose ? <Pill>{p.title}</Pill> : <Head>{p.title}</Head>)}
+          {p.quote && (
+            <p className="mb-[2.4cqw] w-full font-verse text-[4.8cqw] font-bold leading-[1.5] text-[#1d6fb8]">
+              {p.quote.map((l) => (
+                <span key={l} className="block">{l}</span>
+              ))}
+            </p>
+          )}
+          {p.lead && <p className="mb-[1cqw] font-head text-[4.6cqw] leading-none text-[#1d6fb8]">{p.lead}</p>}
           {p.intro && (
             <>
               {p.introLabel && <p className="font-head text-[4.6cqw] leading-none text-[#c2185b]">{p.introLabel}</p>}
@@ -170,17 +186,35 @@ const LeafView = memo(function LeafView({ leaf, chalisa, onRestart, onDownload }
               <GoldRule />
             </>
           )}
-          <div className="flex min-h-0 w-full flex-1 flex-col justify-evenly">
-            {p.couplets.map((c, ci) => (
-              <Verse key={`${ci}-${c[0]}`} lines={c} small={p.compact} />
-            ))}
-          </div>
+          {p.paras && (
+            <div className={`w-full ${p.couplets ? "" : "flex min-h-0 flex-1 flex-col justify-start"}`}>
+              {p.paras.map((t) => (
+                <p key={t.slice(0, 24)} className="font-verse text-[4.8cqw] leading-[1.55] text-[#2a1405] [text-align:justify] [text-align-last:left]">
+                  {t}
+                </p>
+              ))}
+            </div>
+          )}
+          {p.couplets && (
+            <div className="flex min-h-0 w-full flex-1 flex-col justify-evenly">
+              {p.couplets.map((c, ci) => (
+                <Verse key={`${ci}-${c[0]}`} lines={c} small={p.compact} />
+              ))}
+            </div>
+          )}
           {p.outro && (
             <>
-              <GoldRule />
-              {p.outroLabel && <p className="font-head text-[4.6cqw] leading-none text-[#c2185b]">{p.outroLabel}</p>}
+              {!p.paras && <GoldRule />}
+              {p.outroLabel && (prose ? <Pill>{p.outroLabel}</Pill> : <p className="font-head text-[4.6cqw] leading-none text-[#c2185b]">{p.outroLabel}</p>)}
               <Verse lines={p.outro} small />
             </>
+          )}
+          {p.sign && (
+            <p className="mt-[2cqw] w-full pr-[2cqw] text-left font-head text-[4.2cqw] leading-[1.45] text-[#1d6fb8]">
+              {p.sign.map((l) => (
+                <span key={l} className="block">{l}</span>
+              ))}
+            </p>
           )}
           <span className="absolute inset-x-0 bottom-[.8cqw] text-[3.4cqw] text-[#9a5a1a]">{p.n}</span>
         </div>
